@@ -1,0 +1,37 @@
+{
+    "feature_columns": [
+        "cgpa",
+        "skills",
+        "projects",
+        "internship",
+        "certifications",
+        "dsa",
+        "communication"
+    ],
+    "mean": [
+        7.771296977996826,
+        8.468000411987305,
+        3.9143333435058594,
+        0.4976666569709778,
+        4.051666736602783,
+        5.526000022888184,
+        5.482333183288574
+    ],
+    "std": [
+        1.3181902170181274,
+        4.041490077972412,
+        2.556102752685547,
+        0.49999454617500305,
+        2.583214521408081,
+        2.8511970043182373,
+        2.8275468349456787
+    ],
+    "roles": [
+        "Backend Developer",
+        "Data Analyst",
+        "DevOps Engineer",
+        "Frontend Developer",
+        "Full Stack Developer",
+        "ML Engineer"
+    ]
+}
