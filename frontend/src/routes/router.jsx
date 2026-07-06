@@ -2,7 +2,7 @@ import { createBrowserRouter } from "react-router-dom";
 import ProtectedRoute from "../auth/ProtectedRoute.jsx";
 import AppLayout from "../layouts/AppLayout.jsx";
 import DashboardPage from "../pages/DashboardPage.jsx";
-import HomePage from "../pages/HomePage.jsx";
+import HomePage from "../pages/CareerHomePage.jsx";
 import JobMarketPage from "../pages/JobMarketPage.jsx";
 import LoginPage from "../pages/LoginPage.jsx";
 import MatchingPage from "../pages/MatchingPage.jsx";
