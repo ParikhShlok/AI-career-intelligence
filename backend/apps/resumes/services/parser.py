@@ -40,9 +40,9 @@ SKILL_KEYWORDS = [
 
 
 SECTION_PATTERNS = {
-    "education": r"(education|academic background|qualification)",
-    "projects": r"(projects|project work|portfolio)",
-    "experience": r"(experience|work history|employment|internship)",
+    "education": r"(?:education|academic background|qualification)",
+    "projects": r"(?:projects|project work|portfolio)",
+    "experience": r"(?:experience|work history|employment|internship)",
 }
 
 
@@ -74,7 +74,7 @@ def extract_skills(text):
     lowered = text.lower()
     detected = []
     for skill in SKILL_KEYWORDS:
-        pattern = rf"(?<![a-z0-9+#.-]){re.escape(skill)}(?![a-z0-9+#.-])"
+        pattern = rf"(?<![a-z0-9+#.-]){re.escape(skill)}(?![a-z0-9+#-])"
         if re.search(pattern, lowered):
             detected.append(skill)
     return sorted(set(detected))
@@ -84,7 +84,7 @@ def extract_section_lines(text, section_name):
     """Return likely bullet lines following a resume section heading."""
     section_pattern = SECTION_PATTERNS[section_name]
     next_sections = "|".join(pattern for key, pattern in SECTION_PATTERNS.items() if key != section_name)
-    pattern = rf"(?:{section_pattern})\s*:?\s*(.*?)(?=(?:{next_sections})\s*:|$)"
+    pattern = rf"(?:{section_pattern})\s*:?\s*(.*?)(?=(?:{next_sections})\b|$)"
     match = re.search(pattern, text, flags=re.IGNORECASE | re.DOTALL)
     if not match:
         return []
