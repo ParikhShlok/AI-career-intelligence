@@ -13,7 +13,7 @@ def extract_skills_from_text(text):
     lowered = text.lower()
     skills = []
     for skill in SKILL_KEYWORDS:
-        pattern = rf"(?<![a-z0-9+#.-]){re.escape(skill)}(?![a-z0-9+#.-])"
+        pattern = rf"(?<![a-z0-9+#.-]){re.escape(skill)}(?![a-z0-9+#-])"
         if re.search(pattern, lowered):
             skills.append(normalize_skill(skill))
     return sorted(set(skills))

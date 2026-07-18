@@ -34,6 +34,7 @@ INSTALLED_APPS = [
     "apps.jobs",
     "apps.matching",
     "apps.prediction",
+    "apps.recommendations",
 ]
 
 MIDDLEWARE = [

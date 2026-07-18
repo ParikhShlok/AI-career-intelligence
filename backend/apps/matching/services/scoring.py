@@ -65,6 +65,12 @@ def get_resume_for_analysis(user, resume_id=None):
 
 def get_jobs_for_analysis(job_id=None, target_role=""):
     """Return jobs scoped by explicit id or optional target role."""
+    if JobListing.objects.count() == 0:
+        try:
+            from apps.jobs.services.collector import seed_job_listings
+            seed_job_listings()
+        except Exception:
+            pass
     queryset = JobListing.objects.all()
     if job_id:
         return queryset.filter(id=job_id)

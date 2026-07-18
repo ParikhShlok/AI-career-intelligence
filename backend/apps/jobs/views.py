@@ -14,6 +14,14 @@ class JobListingViewSet(viewsets.ReadOnlyModelViewSet):
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
+        # Auto-seed if database is empty for seamless out-of-the-box developer experience
+        if JobListing.objects.count() == 0:
+            try:
+                from apps.jobs.services.collector import seed_job_listings
+                seed_job_listings()
+            except Exception:
+                pass
+
         queryset = JobListing.objects.all()
         role = self.request.query_params.get("role")
         skill = self.request.query_params.get("skill")

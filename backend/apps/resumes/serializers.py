@@ -73,7 +73,8 @@ class ResumeSerializer(serializers.ModelSerializer):
 
     def _parse_resume(self, resume):
         try:
-            parsed_resume = parse_resume_pdf(resume.file.path)
+            resume.file.open("rb")
+            parsed_resume = parse_resume_pdf(resume.file)
             resume.extracted_text = parsed_resume.extracted_text
             resume.skills = parsed_resume.skills
             resume.education = parsed_resume.education
@@ -84,6 +85,11 @@ class ResumeSerializer(serializers.ModelSerializer):
         except Exception as exc:
             resume.processing_status = Resume.ProcessingStatus.FAILED
             resume.processing_error = str(exc)
+        finally:
+            try:
+                resume.file.close()
+            except Exception:
+                pass
         resume.save(
             update_fields=[
                 "extracted_text",

@@ -45,6 +45,16 @@ SECTION_PATTERNS = {
     "experience": r"(?:experience|work history|employment|internship)",
 }
 
+ALL_SECTION_BOUNDARIES = (
+    r"education|academic background|qualification|"
+    r"projects|project work|portfolio|"
+    r"experience|work history|employment|internship|"
+    r"skills|technical skills|core competencies|technologies|"
+    r"certifications|courses|credentials|"
+    r"languages|achievements|awards|interests|hobbies|"
+    r"summary|profile|objective"
+)
+
 
 @dataclass
 class ParsedResume:
@@ -83,8 +93,11 @@ def extract_skills(text):
 def extract_section_lines(text, section_name):
     """Return likely bullet lines following a resume section heading."""
     section_pattern = SECTION_PATTERNS[section_name]
-    next_sections = "|".join(pattern for key, pattern in SECTION_PATTERNS.items() if key != section_name)
-    pattern = rf"(?:{section_pattern})\s*:?\s*(.*?)(?=(?:{next_sections})\b|$)"
+    # Filter out the current section pattern to avoid premature stops
+    next_patterns = [pat for key, pat in SECTION_PATTERNS.items() if key != section_name]
+    # Combine standard next sections and general boundaries
+    boundary_pattern = rf"(?:(?:{'|'.join(next_patterns)})|{ALL_SECTION_BOUNDARIES})"
+    pattern = rf"(?:{section_pattern})\s*:?\s*(.*?)(?={boundary_pattern}\b|$)"
     match = re.search(pattern, text, flags=re.IGNORECASE | re.DOTALL)
     if not match:
         return []
@@ -94,10 +107,14 @@ def extract_section_lines(text, section_name):
     return [line for line in lines if len(line) >= 3][:8]
 
 
-def parse_resume_pdf(file_path):
-    """Extract text and structured resume signals from a PDF file."""
-    path = Path(file_path)
-    extracted_text = extract_text_from_pdf(path)
+def parse_resume_pdf(file_input):
+    """Extract text and structured resume signals from a PDF file path or file-like object."""
+    reader = PdfReader(file_input)
+    page_text = []
+    for page in reader.pages:
+        page_text.append(page.extract_text() or "")
+    extracted_text = "\n".join(page_text).strip()
+
     return ParsedResume(
         extracted_text=extracted_text,
         skills=extract_skills(extracted_text),

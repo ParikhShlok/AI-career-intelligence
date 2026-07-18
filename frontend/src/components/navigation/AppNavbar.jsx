@@ -31,6 +31,9 @@ export default function AppNavbar() {
               <NavLink className="btn btn-outline-primary btn-sm" to="/matching">
                 Match
               </NavLink>
+              <NavLink className="btn btn-outline-primary btn-sm" to="/recommendations">
+                Learn
+              </NavLink>
               <span className="small text-secondary d-none d-md-inline">{user?.username}</span>
               <button className="btn btn-primary btn-sm" type="button" onClick={handleLogout}>
                 Logout

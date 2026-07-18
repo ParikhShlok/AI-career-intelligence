@@ -9,6 +9,7 @@ import MatchingPage from "../pages/MatchingPage.jsx";
 import RegisterPage from "../pages/RegisterPage.jsx";
 import ResumeUploadPage from "../pages/ResumeUploadPage.jsx";
 import PredictionPage from "../pages/PredictionPage.jsx";
+import RecommendationsPage from "../pages/RecommendationsPage.jsx";
 
 export const router = createBrowserRouter([
   {
@@ -48,6 +49,10 @@ export const router = createBrowserRouter([
           {
             path: "/prediction",
             element: <PredictionPage />,
+          },
+          {
+            path: "/recommendations",
+            element: <RecommendationsPage />,
           },
         ],
       },

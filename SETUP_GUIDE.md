@@ -68,6 +68,22 @@ This script will output validation metrics for the three prediction tasks (emplo
 
 ---
 
+## 💼 Step 4.5: Populate Job Listings (Optional, Auto-seeded)
+
+The platform will **automatically seed starter job listings** (DataNova, CloudBridge, VisionAI) in the database the first time you load the Jobs or Match pages.
+
+If you want to manually seed or scrape live HTML job listings, run the following commands inside the `backend/` directory with your virtual environment active:
+- **Seed starter listings manually:**
+  ```bash
+  python manage.py collect_jobs --seed
+  ```
+- **Scrape live job listings from a custom HTML URL:**
+  ```bash
+  python manage.py collect_jobs --url "https://example-jobs.com/list"
+  ```
+
+---
+
 ## 🚀 Step 5: Start Backend & Frontend Servers
 
 ### 1. Launch the Backend REST API

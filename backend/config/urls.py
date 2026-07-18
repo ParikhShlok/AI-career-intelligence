@@ -24,6 +24,7 @@ urlpatterns = [
     path("api/v1/", include("apps.jobs.urls")),
     path("api/v1/", include("apps.matching.urls")),
     path("api/v1/", include("apps.prediction.urls")),
+    path("api/v1/", include("apps.recommendations.urls")),
 ]
 
 if settings.DEBUG:
