@@ -93,16 +93,36 @@ def extract_skills(text):
 def extract_section_lines(text, section_name):
     """Return likely bullet lines following a resume section heading."""
     section_pattern = SECTION_PATTERNS[section_name]
-    # Filter out the current section pattern to avoid premature stops
     next_patterns = [pat for key, pat in SECTION_PATTERNS.items() if key != section_name]
-    # Combine standard next sections and general boundaries
-    boundary_pattern = rf"(?:(?:{'|'.join(next_patterns)})|{ALL_SECTION_BOUNDARIES})"
-    pattern = rf"(?:{section_pattern})\s*:?\s*(.*?)(?={boundary_pattern}\b|$)"
-    match = re.search(pattern, text, flags=re.IGNORECASE | re.DOTALL)
-    if not match:
-        return []
-
-    raw_lines = re.split(r"[\n;•]+", match.group(1))
+    
+    # We want to match headers that look like section titles.
+    # Typically: start of line, optional bullets/spaces, the section keyword(s), optional colon, followed by newline.
+    # We use a lookahead for the next section heading.
+    boundary_pattern = rf"(?:^|\n)\s*(?:[•#\-\*]\s*)*(?:(?:{'|'.join(next_patterns)})|{ALL_SECTION_BOUNDARIES})\s*(?::)?\s*(?:\n|$)"
+    
+    # Locate the header of the current section
+    header_regex = rf"(?:^|\n)\s*(?:[•#\-\*]\s*)*(?:{section_pattern})\s*(?::)?\s*\n"
+    
+    match_header = re.search(header_regex, text, flags=re.IGNORECASE)
+    if not match_header:
+        # Fallback: maybe no newline after the header (e.g. colon followed by text on same line)
+        header_regex_fallback = rf"(?:^|\n)\s*(?:[•#\-\*]\s*)*(?:{section_pattern})\s*:\s*"
+        match_header = re.search(header_regex_fallback, text, flags=re.IGNORECASE)
+        if not match_header:
+            return []
+            
+    start_pos = match_header.end()
+    
+    # Search for the next boundary starting from start_pos
+    remaining_text = text[start_pos:]
+    boundary_match = re.search(boundary_pattern, remaining_text, flags=re.IGNORECASE)
+    
+    if boundary_match:
+        section_text = remaining_text[:boundary_match.start()]
+    else:
+        section_text = remaining_text
+        
+    raw_lines = re.split(r"[\n;•]+", section_text)
     lines = [normalize_text(line.strip(" -\t")) for line in raw_lines]
     return [line for line in lines if len(line) >= 3][:8]
 

@@ -6,7 +6,7 @@ export default function AppLayout() {
   const isHomePage = location.pathname === "/";
 
   return (
-    <main className="min-vh-100 bg-light">
+    <main className="min-vh-100">
       {!isHomePage && <AppNavbar />}
       <Outlet />
     </main>

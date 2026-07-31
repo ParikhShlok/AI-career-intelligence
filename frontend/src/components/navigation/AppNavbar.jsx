@@ -11,40 +11,42 @@ export default function AppNavbar() {
   }
 
   return (
-    <nav className="navbar navbar-expand-lg bg-white border-bottom">
+    <nav className="navbar navbar-expand-lg">
       <div className="container">
-        <Link className="navbar-brand fw-bold" to="/">
+        <Link className="navbar-brand" to="/">
           AI Career Intelligence
         </Link>
-        <div className="d-flex align-items-center gap-2">
+        <div className="d-flex align-items-center gap-3">
           {isAuthenticated ? (
             <>
-              <NavLink className="btn btn-outline-primary btn-sm" to="/dashboard">
-                Dashboard
-              </NavLink>
-              <NavLink className="btn btn-outline-primary btn-sm" to="/resumes">
-                Resume
-              </NavLink>
-              <NavLink className="btn btn-outline-primary btn-sm" to="/jobs">
-                Jobs
-              </NavLink>
-              <NavLink className="btn btn-outline-primary btn-sm" to="/matching">
-                Match
-              </NavLink>
-              <NavLink className="btn btn-outline-primary btn-sm" to="/recommendations">
-                Learn
-              </NavLink>
-              <span className="small text-secondary d-none d-md-inline">{user?.username}</span>
-              <button className="btn btn-primary btn-sm" type="button" onClick={handleLogout}>
+              <div className="d-flex align-items-center gap-1">
+                <NavLink className={({ isActive }) => "nav-link-pill" + (isActive ? " active" : "")} to="/dashboard">
+                  Dashboard
+                </NavLink>
+                <NavLink className={({ isActive }) => "nav-link-pill" + (isActive ? " active" : "")} to="/resumes">
+                  Resume
+                </NavLink>
+                <NavLink className={({ isActive }) => "nav-link-pill" + (isActive ? " active" : "")} to="/jobs">
+                  Jobs
+                </NavLink>
+                <NavLink className={({ isActive }) => "nav-link-pill" + (isActive ? " active" : "")} to="/matching">
+                  Match
+                </NavLink>
+                <NavLink className={({ isActive }) => "nav-link-pill" + (isActive ? " active" : "")} to="/recommendations">
+                  Learn
+                </NavLink>
+              </div>
+              <span className="small text-muted d-none d-md-inline ms-2">Welcome, {user?.username}</span>
+              <button className="btn btn-primary btn-sm ms-2" type="button" onClick={handleLogout}>
                 Logout
               </button>
             </>
           ) : (
             <>
-              <NavLink className="btn btn-outline-primary btn-sm" to="/login">
+              <NavLink className={({ isActive }) => "nav-link-pill" + (isActive ? " active" : "")} to="/login">
                 Login
               </NavLink>
-              <NavLink className="btn btn-primary btn-sm" to="/register">
+              <NavLink className="btn btn-primary btn-sm ms-2" to="/register">
                 Register
               </NavLink>
             </>

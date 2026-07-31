@@ -27,3 +27,19 @@ def test_extract_section_lines_reads_named_section():
 
     assert extract_section_lines(text, "projects") == ["Resume Analyzer using Django and React"]
 
+
+def test_extract_section_lines_handles_mid_sentence_keywords():
+    text = """
+    Education
+    B.S. in Computer Science - Relevant Courses: Algorithms, Databases
+    Projects
+    Resume Analyzer using Django and React - a project built during my education at college.
+    Also developed a Web Scraper using Python.
+    """
+
+    assert extract_section_lines(text, "education") == ["B.S. in Computer Science - Relevant Courses: Algorithms, Databases"]
+    assert extract_section_lines(text, "projects") == [
+        "Resume Analyzer using Django and React - a project built during my education at college.",
+        "Also developed a Web Scraper using Python.",
+    ]
+
