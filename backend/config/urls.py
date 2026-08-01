@@ -20,7 +20,7 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/v1/health/", HealthCheckView.as_view(), name="health-check"),
     path("api/v1/auth/", include("apps.accounts.urls")),
-    path("api/v1/", include("apps.resumes.urls")),
+    path("api/v1/resumes/", include("apps.resumes.urls")),
     path("api/v1/", include("apps.jobs.urls")),
     path("api/v1/", include("apps.matching.urls")),
     path("api/v1/", include("apps.prediction.urls")),

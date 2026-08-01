@@ -3,9 +3,13 @@ import { apiClient } from "./client";
 export function uploadResume({ title, file }) {
   const formData = new FormData();
   formData.append("title", title);
-  formData.append("file", file);
+  if (file) {
+    formData.append("file", file);
+  }
 
-  return apiClient.post("/resumes/", formData);
+  return apiClient.post("/resumes/", formData, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
 }
 
 export function fetchResumes() {

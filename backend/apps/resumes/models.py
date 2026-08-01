@@ -3,32 +3,25 @@ from django.db import models
 
 
 class Resume(models.Model):
-    class ProcessingStatus(models.TextChoices):
-        PENDING = "pending", "Pending"
-        PROCESSED = "processed", "Processed"
-        FAILED = "failed", "Failed"
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="resumes",
+    )
 
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="resumes")
-    title = models.CharField(max_length=160)
-    file = models.FileField(upload_to="resumes/%Y/%m/")
-    original_filename = models.CharField(max_length=255)
+    title = models.CharField(max_length=200)
+    resume_file = models.FileField(upload_to="resumes/")
     extracted_text = models.TextField(blank=True)
     skills = models.JSONField(default=list, blank=True)
     education = models.JSONField(default=list, blank=True)
     projects = models.JSONField(default=list, blank=True)
     experience = models.JSONField(default=list, blank=True)
-    processing_status = models.CharField(
-        max_length=20,
-        choices=ProcessingStatus.choices,
-        default=ProcessingStatus.PENDING,
-    )
-    processing_error = models.TextField(blank=True)
+    certifications = models.JSONField(default=list, blank=True)
+    summary = models.TextField(blank=True)
+    achievements = models.JSONField(default=list, blank=True)
     uploaded_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-    class Meta:
-        ordering = ["-uploaded_at"]
+    score = models.IntegerField(default=0)
+    suggestions = models.JSONField(default=list, blank=True)
 
     def __str__(self):
-        return f"{self.title} ({self.user})"
-
+        return self.title
