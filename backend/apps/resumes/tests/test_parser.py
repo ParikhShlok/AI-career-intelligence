@@ -43,3 +43,17 @@ def test_extract_section_lines_handles_mid_sentence_keywords():
         "Also developed a Web Scraper using Python.",
     ]
 
+
+def test_extract_section_lines_supports_non_english_headers():
+    text = """
+    शिक्षा
+    B.Tech Computer Science
+    परियोजनाएं
+    Resume Parser built with Django and React
+    अनुभव
+    Software Engineer Intern
+    """
+
+    assert extract_section_lines(text, "education") == ["B.Tech Computer Science"]
+    assert extract_section_lines(text, "projects") == ["Resume Parser built with Django and React"]
+    assert extract_section_lines(text, "experience") == ["Software Engineer Intern"]

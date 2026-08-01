@@ -39,21 +39,64 @@ SKILL_KEYWORDS = [
 ]
 
 
-SECTION_PATTERNS = {
-    "education": r"(?:education|academic background|qualification)",
-    "projects": r"(?:projects|project work|portfolio)",
-    "experience": r"(?:experience|work history|employment|internship)",
+SECTION_ALIASES = {
+    "education": [
+        r"education",
+        r"academic background",
+        r"qualification",
+        r"qualifications",
+        r"studies",
+        r"educational qualification",
+        r"शिक्षा",
+        r"शैक्षणिक योग्यता",
+        r"शैक्षणिक पृष्ठभूमि",
+    ],
+    "projects": [
+        r"projects",
+        r"project work",
+        r"project",
+        r"portfolio",
+        r"project highlights",
+        r"परियोजनाएं",
+        r"परियोजना",
+        r"प्रोजेक्ट",
+        r"प्रोजेक्ट्स",
+    ],
+    "experience": [
+        r"experience",
+        r"work history",
+        r"employment",
+        r"work experience",
+        r"professional experience",
+        r"internship",
+        r"internships",
+        r"अनुभव",
+        r"कार्य अनुभव",
+    ],
+    "skills": [
+        r"skills",
+        r"technical skills",
+        r"core competencies",
+        r"technologies",
+        r"skill set",
+        r"knowledge",
+        r"learning",
+        r"learn",
+        r"कौशल",
+        r"तकनीकी कौशल",
+        r"प्रमुख कौशल",
+        r"क्षमताएं",
+    ],
 }
 
-ALL_SECTION_BOUNDARIES = (
-    r"education|academic background|qualification|"
-    r"projects|project work|portfolio|"
-    r"experience|work history|employment|internship|"
-    r"skills|technical skills|core competencies|technologies|"
-    r"certifications|courses|credentials|"
-    r"languages|achievements|awards|interests|hobbies|"
-    r"summary|profile|objective"
-)
+
+def _build_alias_pattern(aliases):
+    return r"(?:" + r"|".join(re.escape(alias) for alias in aliases) + r")"
+
+
+SECTION_PATTERNS = {name: _build_alias_pattern(aliases) for name, aliases in SECTION_ALIASES.items()}
+ALL_SECTION_BOUNDARIES = _build_alias_pattern([alias for aliases in SECTION_ALIASES.values() for alias in aliases])
+BULLET_PREFIX = r"(?:[\u2022#\-\*]\s*)*"
 
 
 @dataclass
@@ -90,40 +133,41 @@ def extract_skills(text):
     return sorted(set(detected))
 
 
+def _find_section_header(text, section_pattern):
+    header_regex = rf"(?mi)^\s*{BULLET_PREFIX}(?:{section_pattern})\s*(?::|[-–—])?\s*(?P<trailing>.*)$"
+    return re.search(header_regex, text, flags=re.IGNORECASE)
+
+
+def _find_section_boundary(text):
+    boundary_regex = rf"(?mi)^\s*{BULLET_PREFIX}(?:{ALL_SECTION_BOUNDARIES})\s*(?::|[-–—])?\s*(?:.*)$"
+    return re.search(boundary_regex, text, flags=re.IGNORECASE)
+
+
 def extract_section_lines(text, section_name):
     """Return likely bullet lines following a resume section heading."""
     section_pattern = SECTION_PATTERNS[section_name]
-    next_patterns = [pat for key, pat in SECTION_PATTERNS.items() if key != section_name]
-    
-    # We want to match headers that look like section titles.
-    # Typically: start of line, optional bullets/spaces, the section keyword(s), optional colon, followed by newline.
-    # We use a lookahead for the next section heading.
-    boundary_pattern = rf"(?:^|\n)\s*(?:[•#\-\*]\s*)*(?:(?:{'|'.join(next_patterns)})|{ALL_SECTION_BOUNDARIES})\s*(?::)?\s*(?:\n|$)"
-    
-    # Locate the header of the current section
-    header_regex = rf"(?:^|\n)\s*(?:[•#\-\*]\s*)*(?:{section_pattern})\s*(?::)?\s*\n"
-    
-    match_header = re.search(header_regex, text, flags=re.IGNORECASE)
+
+    match_header = _find_section_header(text, section_pattern)
     if not match_header:
-        # Fallback: maybe no newline after the header (e.g. colon followed by text on same line)
-        header_regex_fallback = rf"(?:^|\n)\s*(?:[•#\-\*]\s*)*(?:{section_pattern})\s*:\s*"
-        match_header = re.search(header_regex_fallback, text, flags=re.IGNORECASE)
-        if not match_header:
-            return []
-            
-    start_pos = match_header.end()
-    
-    # Search for the next boundary starting from start_pos
-    remaining_text = text[start_pos:]
-    boundary_match = re.search(boundary_pattern, remaining_text, flags=re.IGNORECASE)
-    
+        return []
+
+    trailing_text = (match_header.group("trailing") or "").strip()
+    remaining_text = text[match_header.end():]
+    if trailing_text:
+        remaining_text = f"{trailing_text}\n{remaining_text.lstrip()}"
+
+    boundary_match = _find_section_boundary(remaining_text)
     if boundary_match:
-        section_text = remaining_text[:boundary_match.start()]
+        section_text = remaining_text[: boundary_match.start()]
     else:
         section_text = remaining_text
-        
-    raw_lines = re.split(r"[\n;•]+", section_text)
-    lines = [normalize_text(line.strip(" -\t")) for line in raw_lines]
+
+    raw_lines = re.split(r"(?:\r?\n|;|\u2022|\u25CF|\u25AA|\u2023)+", section_text)
+    lines = []
+    for line in raw_lines:
+        cleaned_line = normalize_text(re.sub(r"^[\s\-\*\#\u2022\u25CF\u25AA\u2023]+", "", line))
+        if cleaned_line:
+            lines.append(cleaned_line)
     return [line for line in lines if len(line) >= 3][:8]
 
 
@@ -142,4 +186,3 @@ def parse_resume_pdf(file_input):
         projects=extract_section_lines(extracted_text, "projects"),
         experience=extract_section_lines(extracted_text, "experience"),
     )
-

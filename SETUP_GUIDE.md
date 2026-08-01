@@ -1,113 +1,147 @@
 # AI Career Intelligence Setup Guide
 
-This guide will help you set up and run the AI Career Intelligence Platform locally. It includes instructions for both MySQL and a zero-config SQLite setup.
+This guide covers the fastest local setup path, including the exact `.env` files you need.
 
 ---
 
-## 🛠️ Step 1: Initial Backend Setup
+## Step 1: Backend Setup
 
-1. **Open your terminal** and navigate to the `backend` directory:
+1. Open a terminal and go to the backend folder:
    ```bash
    cd backend
    ```
 
-2. **Activate the Virtual Environment**:
-   - **Windows (PowerShell):**
+2. Create and activate a virtual environment:
+   - Windows PowerShell:
      ```powershell
+     python -m venv .venv
      .venv\Scripts\Activate.ps1
      ```
-   - **Windows (CMD):**
+   - Windows CMD:
      ```cmd
+     python -m venv .venv
      .venv\Scripts\activate.bat
      ```
-   - **Linux/macOS:**
+   - Linux/macOS:
      ```bash
+     python -m venv .venv
      source .venv/bin/activate
      ```
 
+3. Install backend dependencies:
+   ```bash
+   pip install -r requirements/dev.txt
+   ```
+
 ---
 
-## ⚙️ Step 2: Environment Configuration
+## Step 2: Backend `.env` File
 
-We support a **zero-dependency SQLite database** option so you do not need to install MySQL or Docker to test the application immediately.
+The backend reads the `.env` file from the project root, one level above `backend/`.
 
-1. Create a `.env` file in the project root directory (one level up from `backend/`) by copying the example file:
-   - **Windows (PowerShell):**
+1. Create the file by copying the example:
+   - Windows PowerShell:
      ```powershell
+     Copy-Item ..\.env.example ..\.env
+     ```
+   - Windows CMD:
+     ```cmd
      copy ..\.env.example ..\.env
      ```
-   - **Linux/macOS:**
+   - Linux/macOS:
      ```bash
      cp ../.env.example ../.env
      ```
 
-2. Open the newly created `../.env` file and set the `USE_SQLITE` variable to `True` for zero-config startup:
+2. Open the new `../.env` file and keep these values for the fastest zero-setup run:
    ```env
+   DJANGO_SECRET_KEY=replace-me-with-a-long-random-secret
+   DJANGO_DEBUG=True
+   DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1
+   DJANGO_CORS_ALLOWED_ORIGINS=http://localhost:5173
+
    USE_SQLITE=True
+
+   MYSQL_DATABASE=career_intelligence
+   MYSQL_USER=career_user
+   MYSQL_PASSWORD=career_password
+   MYSQL_ROOT_PASSWORD=root_password
+   MYSQL_HOST=127.0.0.1
+   MYSQL_PORT=3306
+
+   JWT_ACCESS_TOKEN_MINUTES=30
+   JWT_REFRESH_TOKEN_DAYS=7
+
+   YOUTUBE_API_KEY=
+   GITHUB_TOKEN=
    ```
-   *(If you prefer to use MySQL, make sure MySQL is running on port 3306 or start the docker container using `docker compose up -d mysql` before proceeding).*
+
+3. If you want MySQL instead of SQLite, set `USE_SQLITE=False` and make sure MySQL is running on port `3306`.
 
 ---
 
-## 💾 Step 3: Run Database Migrations
+## Step 3: Frontend `.env` File
 
-Apply database schemas inside your active virtual environment:
+The frontend has its own optional env file.
+
+1. Copy the example file:
+   - Windows PowerShell:
+     ```powershell
+     Copy-Item frontend\.env.example frontend\.env
+     ```
+   - Linux/macOS:
+     ```bash
+     cp frontend/.env.example frontend/.env
+     ```
+
+2. The default value is already correct for local development:
+   ```env
+   VITE_API_BASE_URL=http://localhost:8000/api/v1
+   ```
+
+---
+
+## Step 4: Run Migrations
+
+Apply the database schema:
 ```bash
 python manage.py migrate
 ```
 
 ---
 
-## 🧠 Step 4: Train the AI NumPy Model
+## Step 5: Train the AI Model
 
-Train the custom multi-output neural network and generate the synthetic career intelligence dataset:
+Generate the synthetic dataset and train the NumPy model:
 ```bash
 python apps/prediction/services/train_model.py
 ```
-This script will output validation metrics for the three prediction tasks (employability probability, career role, and projected salary) and save the trained weights to the resources folder.
 
 ---
 
-## 💼 Step 4.5: Populate Job Listings (Optional, Auto-seeded)
+## Step 6: Start the App
 
-The platform will **automatically seed starter job listings** (DataNova, CloudBridge, VisionAI) in the database the first time you load the Jobs or Match pages.
+1. Start the backend server from `backend/`:
+   ```bash
+   python manage.py runserver
+   ```
 
-If you want to manually seed or scrape live HTML job listings, run the following commands inside the `backend/` directory with your virtual environment active:
-- **Seed starter listings manually:**
-  ```bash
-  python manage.py collect_jobs --seed
-  ```
-- **Scrape live job listings from a custom HTML URL:**
-  ```bash
-  python manage.py collect_jobs --url "https://example-jobs.com/list"
-  ```
+2. In a second terminal, start the frontend from `frontend/`:
+   ```bash
+   cd ../frontend
+   npm install
+   npm run dev
+   ```
 
----
-
-## 🚀 Step 5: Start Backend & Frontend Servers
-
-### 1. Launch the Backend REST API
-In the `backend` directory terminal:
-```bash
-python manage.py runserver
-```
-The Django server will start at `http://127.0.0.1:8000/`.
-
-### 2. Launch the React Frontend
-Open a new terminal window, navigate to the `frontend` folder, install npm modules, and start Vite:
-```bash
-cd frontend
-npm install
-npm run dev
-```
-Open your browser at the Vite URL (typically `http://localhost:5173`).
+3. Open the app in your browser at `http://localhost:5173`.
 
 ---
 
-## 🧪 Step 6: Running Tests
+## Step 7: Quick Verification
 
-To run the full suite of automated tests and verify the code:
-```bash
-# Inside backend/ directory with active .venv:
-pytest
-```
+If you have time before submission, check the following:
+
+- Resume upload works.
+- Parsing shows skills, education, projects, and experience.
+- Dashboard loads without API errors.
+- Frontend can reach the backend at `http://localhost:8000/api/v1`.
